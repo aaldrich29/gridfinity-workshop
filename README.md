@@ -59,7 +59,14 @@ claude plugin install gridfinity-workshop@gridfinity-workshop
 ```
 Update later with `claude plugin update gridfinity-workshop@gridfinity-workshop`.
 
-### claude.ai / Claude desktop (skill upload)
+### claude.ai / Claude desktop (add the marketplace)
+1. In Claude, open **Plugins → Add marketplace → Add from repository**.
+2. Paste `https://github.com/aaldrich29/gridfinity-workshop` and click **Sync**.
+3. Install **gridfinity-workshop** from that marketplace, and make sure code execution is turned on.
+
+Updates arrive when you sync the marketplace again.
+
+### claude.ai / Claude desktop (skill upload, alternative)
 1. Download `gridfinity-workshop.zip` from the [latest release](https://github.com/aaldrich29/gridfinity-workshop/releases/latest).
 2. In Claude, open **Customize → Skills → + → Upload a skill** and pick the zip.
 3. Make sure code execution is turned on.
