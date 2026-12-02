@@ -10,8 +10,35 @@ Make 3D-printable [Gridfinity](https://gridfinity.xyz) storage by talking to Cla
   decides how each tool should sit, places finger scoops where your hand actually grabs, and builds the bin.
   You also get each tool's outline as SVG/DXF to reuse anywhere, and a printable 1:1 paper fit check.
 
-Claude asks a few setup questions the first time (foot style, stacking lip, magnets, printer bed, paper
-size, fit) and remembers the answers in its memory, so every part after that matches your setup.
+## Describe any bin in plain English
+
+No parameter files or customizer sliders: say what you want to store and how you want to grab it, and Claude
+works out the grid size, dividers, cut-outs and height, renders it, checks it, and hands you the STL.
+It can reach everything in the [gridfinity_extended_openscad](https://github.com/ostat/gridfinity_extended_openscad)
+library: dividers at any spacing, label shelves, finger slides and notches, lids, patterned walls, item holders
+and more.
+
+A prompt like this:
+
+> Make me a Gridfinity bin, 5 by 4 grid units, divided into five 1-unit-wide slots running the long way, for
+> storing knives and utility knives standing up. Give it a little more than 42 mm of room inside plus a
+> stacking lip so something can stack on top. Cut a finger notch across the middle that goes through all the
+> dividers and out both end walls so I can grab a knife from the side. Send me a picture or two.
+
+…gives you this:
+
+![Knife bin: 5 x 4 with five long slots and a finger notch through every divider](docs/images/example_knife_bin.png)
+
+## Remembers your setup
+
+The first time you use it, Claude asks a few quick questions: foot style (full or half grid), stacking lip,
+magnets or screws, printer bed size, and later, for tool tracing, paper size, how snug a fit you like and any
+drawer height limit. It saves the answers to **Claude's memory**, so in every later chat your bins already
+match your baseplates, fit your printer and stay under your drawer height, without you explaining it all again.
+
+Standing rules go there too: "never add magnets", "make all my tool bins the same height". Say
+"change my Gridfinity defaults" any time to update them. Where memory isn't available, Claude keeps the same
+settings in a `gridfinity_defaults.json` file in your working folder instead.
 
 ## Example: photo to printed bin
 
