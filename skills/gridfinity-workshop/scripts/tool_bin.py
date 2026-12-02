@@ -29,7 +29,7 @@ from shapely.geometry import Polygon, Point, box
 from shapely.ops import unary_union
 from shapely import affinity
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from gf_common import load_defaults, find_library, run_scad, base_params
+from gf_common import load_defaults, find_library, run_scad, base_params, pocket_shape
 
 
 def kv(items):
@@ -64,11 +64,8 @@ def main():
     items = []
     for f in a.outlines:
         j = json.load(open(f)); name = j.get('name') or os.path.basename(f).replace('_outline.json', '')
-        P = Polygon(j['points']).buffer(0)
-        if j.get('symmetric') and not a.no_mirror:
-            P = P.union(affinity.scale(P, -1, 1, origin=(0, 0)))
-        P = affinity.rotate(P, 90, origin=(0, 0))
-        pocket = P.buffer(clear + 2.5, join_style=1).buffer(-2.5, join_style=1).simplify(0.1)
+        P, pocket = pocket_shape(j['points'], clear, j.get('symmetric'), not a.no_mirror)
+        P = affinity.rotate(P, 90, origin=(0, 0)); pocket = affinity.rotate(pocket, 90, origin=(0, 0))
         b = P.bounds; Lx = b[2] - b[0]
         spec = sc_for.get(name, sc_all)
         if spec == 'auto':

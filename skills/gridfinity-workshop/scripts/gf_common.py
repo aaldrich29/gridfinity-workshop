@@ -84,3 +84,15 @@ def base_params(d, foot_style=None, stacking_lip=None):
             "lip_style": "normal" if lip else "none",
             "enable_magnets": bool(d["magnets"]), "enable_screws": bool(d["screws"]),
             "magnet_size": d["magnet_size_mm"]}
+
+
+def pocket_shape(points, clearance_mm, symmetric=False, mirror=True):
+    """The pocket cut for one traced outline (tool frame, mm): optional mirror union for symmetric tools,
+    then the clearance offset with gaps under 5 mm closed. tool_bin.py and fit_sheet.py both use this, so the
+    paper fit check matches the printed pocket exactly."""
+    from shapely.geometry import Polygon
+    from shapely import affinity
+    P = Polygon(points).buffer(0)
+    if symmetric and mirror:
+        P = P.union(affinity.scale(P, -1, 1, origin=(0, 0)))
+    return P, P.buffer(clearance_mm + 2.5, join_style=1).buffer(-2.5, join_style=1).simplify(0.1)

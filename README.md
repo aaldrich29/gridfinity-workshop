@@ -8,7 +8,7 @@ Make 3D-printable [Gridfinity](https://gridfinity.xyz) storage by talking to Cla
 - **Custom tool bins from a photo.** Print the tracing mat, lay your tools on it, take a picture, and send it.
   Claude identifies each tool, traces it to the millimetre, checks and corrects the trace itself,
   decides how each tool should sit, places finger scoops where your hand actually grabs, and builds the bin.
-  You also get each tool's outline as SVG/DXF to reuse anywhere.
+  You also get each tool's outline as SVG/DXF to reuse anywhere, and a printable 1:1 paper fit check.
 
 Claude asks a few setup questions the first time (foot style, stacking lip, magnets, printer bed, paper
 size, fit) and remembers the answers in its memory, so every part after that matches your setup.
@@ -28,6 +28,13 @@ its own centre line. The outline hugs the head, the pivot gap and the handle tip
 finger scoops on both sides of the head:
 
 ![Rendered tool bin](docs/images/example_bin_render.png)
+
+**4. The print** — straight off the bed, pliers dropped in:
+
+![Printed tool bin with the pliers in it](docs/images/example_printed.jpg)
+
+Not sure about the fit? Before printing, Claude can make a **paper fit check**: a 1:1 PDF of the pocket at
+snug, normal and loose clearances. Print it, lay the tool on it, and pick the line that fits.
 
 ## How it works
 - Geometry: [gridfinity_extended_openscad](https://github.com/ostat/gridfinity_extended_openscad) by ostat,
@@ -79,6 +86,7 @@ skills/gridfinity-workshop/       the skill itself (this folder is what the rele
   scripts/make_bin.py             bins, baseplates, any library generator (with saved defaults)
   scripts/make_mat.py             tracing mats (PDF)
   scripts/trace_tool.py           photo → outlines + check images
+  scripts/fit_sheet.py            outlines → 1:1 paper fit-check PDF
   scripts/tool_bin.py             outlines → tool bin STL / .scad / render / fit-test slice
   scripts/render_stl.py           PNG preview of any STL
   references/openscad-params.md   the library's useful parameters

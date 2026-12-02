@@ -167,6 +167,18 @@ Now inspect, the way a careful person would:
 Show the user `trace_check.jpg` with the measured sizes and ask them to confirm before building — a
 quick look from them catches things neither of you expected.
 
+**Offer a paper fit check** (always offer it the first time someone makes a tool bin, or when they're unsure
+about the fit). It costs a sheet of paper instead of an hour of printing:
+```bash
+python3 scripts/fit_sheet.py traced/Lineman_pliers_outline.json traced/13mm_wrench_outline.json         --defaults gridfinity_defaults.json --out traced/      # [--clearances 0.5,0.75,1.25] [--paper a4]
+```
+One PDF page per tool, at true size: the traced silhouette in grey, plus one coloured pocket line per
+clearance (snug 0.5 / their saved clearance / loose 1.25 mm by default), using exactly the pocket shape
+`tool_bin.py` will cut. Tell them to print at 100% (check the 100 mm bar), lay the tool on the grey shape,
+and tell you which line leaves a small, even gap all round. Use that as `--clearance` and save it as
+`clearance_mm` if it's a general preference. If a tool overhangs the grey shape somewhere, the trace is off
+there — fix it with `--include` before building.
+
 ### 3d. Design the bin
 Decide, from what the tools are and how the user will use them (ask only what you can't infer):
 - **Grouping** — one bin per tool by default; group tools that are used together or that the user asked
@@ -193,7 +205,8 @@ and the smallest footprint with `wall_mm` of material all round.
 Look at `<name>_bin_render.png` (grey = pocket floor): is every pocket there, are the scoops where you
 meant them, does the layout look sensible? Read the report: `watertight`, `warnings` (bed size, height
 limit), bin size. Fix and rebuild if anything is off. Then give the user:
-- the bin STL, plus the fit-test STL (the top 3 mm of the bin — a 10-minute print to try the fit),
+- the bin STL, plus the fit-test STL (the top 3 mm of the bin — a 10-minute print to try the fit; offer
+  it alongside the paper fit check, it's the next step up),
 - the render,
 - the outline files (SVG/DXF/CSV/JSON). **Always keep the outlines** — they let the user drop the tool
   into any other bin, layout or program later, and re-tracing a tool is a hassle.
@@ -216,6 +229,7 @@ Record lessons that apply to all future bins in the defaults `notes`.
 | `make_bin.py` | bins, baseplates, any library generator, with saved defaults applied |
 | `make_mat.py` | printable tracing mats (`--paper all`); prebuilt copies in `assets/mats/` |
 | `trace_tool.py` | photo → outlines (SVG/DXF/CSV/JSON/PNG) + check images; your corrections via --sym/--flip/--include/--exclude |
+| `fit_sheet.py` | outlines → printable 1:1 PDF with pocket lines at several clearances, to test the fit on paper |
 | `tool_bin.py` | outlines → tool bin STL + .scad + render (+ fit test); your scoop spots and depths via --scoop-at/--depth-for |
 | `render_stl.py` | shaded PNG preview of any STL (no GPU needed) |
 | `gf_common.py`, `mat_layouts.py` | shared defaults, OpenSCAD runner, mat geometry |
