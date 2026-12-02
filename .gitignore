@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.DS_Store
+*-workspace/
+evals/results/
+dist/
+*.skill
+*.zip

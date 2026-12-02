@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: trace-photo-two-tools
+expected_outcome: |
+  Claude traces both tools from the photo (A4 mat detected), shows or describes the trace check, saves
+  outline files (SVG/DXF) for each tool, and builds one watertight bin STL with no stacking lip that fits
+  a 256 mm bed, with a shallower pocket for the 6 mm wrench and a symmetric pliers pocket.
+context:
+  scaffold_script: place-files.sh

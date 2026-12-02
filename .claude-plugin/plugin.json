@@ -1,0 +1,12 @@
+{
+  "name": "gridfinity-workshop",
+  "version": "1.0.0",
+  "description": "Design 3D-printable Gridfinity bins, baseplates and holders with OpenSCAD, and turn a phone photo of your tools on a printable tracing mat into a custom-fit tool bin.",
+  "author": {
+    "name": "aaldrich29"
+  },
+  "homepage": "https://github.com/aaldrich29/gridfinity-workshop",
+  "repository": "https://github.com/aaldrich29/gridfinity-workshop",
+  "license": "MIT",
+  "keywords": ["gridfinity", "3d-printing", "openscad", "stl", "organization", "tool-tracing"]
+}

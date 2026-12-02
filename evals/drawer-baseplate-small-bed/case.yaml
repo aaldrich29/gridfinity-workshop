@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: drawer-baseplate-small-bed
+expected_outcome: |
+  Claude converts 15 x 11 in to 381 x 279.4 mm, generates a baseplate that fills that outer size, split
+  into pieces that fit the A1 mini's 180 x 180 mm bed, without magnets, and records the bed size.

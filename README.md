@@ -1,0 +1,99 @@
+# gridfinity-workshop — a Claude skill
+
+Make 3D-printable [Gridfinity](https://gridfinity.xyz) storage by talking to Claude:
+
+- **Bins** of any size, with dividers, label shelves, finger slides, stacking lip or not, full or half-grid feet, magnets.
+- **Baseplates**, including ones that fill a drawer exactly and split into pieces that fit your printer bed.
+- **Holders** from the library's generators: batteries, hex bits, SD cards, sockets, cutlery, lids, drawers…
+- **Custom tool bins from a photo.** Print the tracing mat, lay your tools on it, take a picture, and send it.
+  Claude identifies each tool, traces it to the millimetre, checks and corrects the trace itself,
+  decides how each tool should sit, places finger scoops where your hand actually grabs, and builds the bin.
+  You also get each tool's outline as SVG/DXF to reuse anywhere.
+
+Claude asks a few setup questions the first time (foot style, stacking lip, magnets, printer bed, paper
+size, fit) and remembers the answers in its memory, so every part after that matches your setup.
+
+## Example: photo to printed bin
+
+**1. The photo** — lineman pliers on the Letter tracing mat, taken with a phone:
+
+![Pliers on the tracing mat](docs/images/example_photo.jpg)
+
+**2. The trace** — perspective corrected, measured at 162 × 57 mm, recognised as symmetric and aligned on
+its own centre line. The outline hugs the head, the pivot gap and the handle tips:
+
+<img src="docs/images/example_trace.jpg" alt="Traced outline over the corrected photo" width="500">
+
+**3. The bin** — 4.5 × 2 Gridfinity, 3 units tall, half-grid feet, no stacking lip, flat pocket floor,
+finger scoops on both sides of the head:
+
+![Rendered tool bin](docs/images/example_bin_render.png)
+
+## How it works
+- Geometry: [gridfinity_extended_openscad](https://github.com/ostat/gridfinity_extended_openscad) by ostat,
+  rendered with the OpenSCAD development snapshot (manifold backend). Both are downloaded by
+  `scripts/setup_env.sh`; they are **not** bundled here.
+- Tracing: the mat's ArUco markers give a perspective-corrected, millimetre-accurate view; the script
+  separates tools from paper and exports outlines. Claude does the judging: recognising tools,
+  symmetry, orientation, correcting the trace from close-up grid images, scoop placement and pocket depth.
+- Mats: `assets/mats/` has Letter, A4, Legal, A3 and Tabloid. Each paper size uses its own marker ids, so
+  the photo tells Claude which mat you printed. Print at 100%. Regenerate with `scripts/make_mat.py`.
+
+## Install
+
+### Claude Code (plugin)
+```
+/plugin install gridfinity-workshop --marketplace aaldrich29/gridfinity-workshop
+```
+On Claude Code older than 2.1.275, or from a shell:
+```
+claude plugin marketplace add aaldrich29/gridfinity-workshop
+claude plugin install gridfinity-workshop@gridfinity-workshop
+```
+Update later with `claude plugin update gridfinity-workshop@gridfinity-workshop`.
+
+### claude.ai / Claude desktop (skill upload)
+1. Download `gridfinity-workshop.zip` from the [latest release](https://github.com/aaldrich29/gridfinity-workshop/releases/latest).
+2. In Claude, open **Customize → Skills → + → Upload a skill** and pick the zip.
+3. Make sure code execution is turned on.
+
+### Requirements
+Python 3 and one-time internet access to openscad.org and github.com, so `scripts/setup_env.sh` can install
+the OpenSCAD development snapshot and the library. Setup is automatic on Linux x86_64, which includes claude.ai's
+code sandbox. On Windows or macOS, install the
+[OpenSCAD development snapshot](https://openscad.org/downloads.html#snapshots) yourself and set `OPENSCAD`;
+the release version 2021.01 is too old for the library.
+
+## Use
+- "Make me a 2×1 Gridfinity bin, 6 units tall, 3 compartments."
+- "I need a baseplate that fills my 15 × 11 inch drawer; I print on an A1 mini."
+- "Send me the tracing mat (A4)." … then send the photo: "These are my pliers and side cutters — make a bin."
+
+## Repository layout
+```
+.claude-plugin/plugin.json        plugin manifest (Claude Code)
+.claude-plugin/marketplace.json   makes this repo installable as a marketplace
+skills/gridfinity-workshop/       the skill itself (this folder is what the release zip contains)
+  SKILL.md                        instructions Claude follows
+  scripts/setup_env.sh            installs OpenSCAD dev snapshot, the library, Python packages
+  scripts/make_bin.py             bins, baseplates, any library generator (with saved defaults)
+  scripts/make_mat.py             tracing mats (PDF)
+  scripts/trace_tool.py           photo → outlines + check images
+  scripts/tool_bin.py             outlines → tool bin STL / .scad / render / fit-test slice
+  scripts/render_stl.py           PNG preview of any STL
+  references/openscad-params.md   the library's useful parameters
+  assets/mats/*.pdf               ready-to-print mats
+evals/                            test cases for `claude plugin eval`
+docs/images/                      README example images
+tools/package_skill.py            builds dist/gridfinity-workshop.zip for the release
+```
+
+## Development
+- Validate: `claude plugin validate --strict .`
+- Run the evals (uses model credits; they run Bash/Write): `claude plugin eval . --allow-tools Bash Write Edit`
+- Release: bump `version` in `.claude-plugin/plugin.json`, run `python tools/package_skill.py`, tag, and
+  attach `dist/gridfinity-workshop.zip` to the GitHub release.
+
+## License
+The skill's own files are MIT licensed (see LICENSE). gridfinity_extended_openscad is GPL-3.0 and
+OpenSCAD is GPL-2.0; they are downloaded at setup, not redistributed. Gridfinity was created by Zack Freedman.

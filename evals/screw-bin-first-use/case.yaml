@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: screw-bin-first-use
+expected_outcome: |
+  With no saved defaults, Claude briefly introduces what the skill can do, states the defaults it chose
+  (foot style, stacking lip, no magnets) or asks about them, saves them for next time, and produces a
+  watertight 2x1x6 bin STL with 3 compartments and a label shelf plus a preview render.
