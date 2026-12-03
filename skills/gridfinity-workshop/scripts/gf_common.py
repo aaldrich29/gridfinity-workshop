@@ -20,7 +20,7 @@ BUILTIN = {
         "stacking_lip": None,      # None = use the global stacking_lip
         "height_units": 3,
         "pocket_depth_mm": 10,
-        "clearance_mm": 0.75,
+        "clearance_mm": 1.5,         # a little loose is fine; too tight ruins the bin
         "wall_mm": 8,              # minimum solid material between pocket and bin edge
         "gap_mm": 6,               # between pockets when several tools share a bin
         "finger_scoops": True,

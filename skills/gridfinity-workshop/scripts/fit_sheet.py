@@ -1,11 +1,11 @@
 """Print-on-paper fit check: the pocket outline at 1:1, before printing a bin.
 
     python3 fit_sheet.py traced/Lineman_pliers_outline.json [more_outline.json ...] --out traced/ \\
-                         [--clearances 0.5,0.75,1.25] [--paper letter] [--defaults gridfinity_defaults.json]
+                         [--clearances 0.75,1.5,2] [--paper letter] [--defaults gridfinity_defaults.json]
 
 One page per tool (a single PDF). Each page shows, at true size:
   - the traced tool silhouette (light grey fill, no clearance) to line the tool up with,
-  - one pocket line per clearance (default: snug 0.5 / the saved clearance / loose 1.25 mm), each labelled,
+  - one pocket line per clearance (default: snug 0.75 / the saved clearance / loose 2 mm), each labelled,
   - a 100 mm check bar.
 Lay the tool on the grey shape: the pocket line that leaves an even, small gap all round is the fit to use.
 Pocket lines use the same shape as tool_bin.py (mirror union for symmetric tools, gaps under 5 mm closed).
@@ -32,7 +32,7 @@ def rings(geom):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('outlines', nargs='+'); ap.add_argument('--out', default='.')
-    ap.add_argument('--clearances', help='comma list in mm (default: 0.5, saved clearance, 1.25)')
+    ap.add_argument('--clearances', help='comma list in mm (default: 0.75, saved clearance, 2)')
     ap.add_argument('--paper', choices=list(PAPERS)); ap.add_argument('--defaults')
     ap.add_argument('--no-mirror', action='store_true', help='as tool_bin.py --no-mirror')
     ap.add_argument('--name', help='PDF file name (without .pdf)')
@@ -44,7 +44,7 @@ def main():
 
     D = load_defaults(a.defaults); saved = D['tool_bins']['clearance_mm']
     cl = ([float(c) for c in a.clearances.split(',')] if a.clearances
-          else sorted({0.5, float(saved), 1.25}))
+          else sorted({0.75, float(saved), 2.0}))
     paper = a.paper or D['paper']; W, H, _ = PAPERS[paper]
     os.makedirs(a.out, exist_ok=True)
     tools = [json.load(open(f)) for f in a.outlines]

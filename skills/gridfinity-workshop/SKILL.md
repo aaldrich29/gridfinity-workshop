@@ -35,7 +35,7 @@ The JSON uses the keys of `BUILTIN` in `scripts/gf_common.py` (only store keys t
   "paper": "letter",
   "max_height_units": 13,
   "output_folder": "3D Printing/Gridfinity",
-  "tool_bins": {"height_units": 3, "pocket_depth_mm": 10, "clearance_mm": 0.75},
+  "tool_bins": {"height_units": 3, "pocket_depth_mm": 10, "clearance_mm": 1.5},
   "notes": ["Symmetric tools must sit symmetrically in the bin"]
 }
 ```
@@ -63,7 +63,9 @@ user already told you):
 Ask these only when the user first wants to trace tools (no need to front-load them):
 
 5. **Paper size for the tracing mat** — Letter / A4 (Legal, A3, Tabloid for long tools).
-6. **Fit** — snug 0.5 mm / normal 0.75 mm / loose 1.25 mm clearance around each tool.
+6. **Fit** — normal 1.5 mm (default) / snug 0.75 mm / loose 2 mm clearance around each tool. Rule of
+   thumb: a little loose is fine, too tight ruins the bin — only go below 1.5 mm when the user
+   specifically wants a tight fit, and suggest the paper fit check first.
 7. **Height limit** — is there a drawer or shelf height to stay under? (store as `max_height_units`; a
    drawer with H mm of clearance fits floor(H/7) units, one less if bins have a lip).
 
@@ -141,6 +143,23 @@ Open the photo and study it. For each tool, work out:
 Tell the user briefly what you see ("lineman pliers, about 7.5 in, and a 13 mm combination wrench") —
 it's reassuring and catches misunderstandings early.
 
+**Tools with more than one resting position.** If a tool can sensibly be put away in more than one
+shape — locking pliers open or clamped shut, spring clamps, scissors, adjustable wrenches at different
+openings, a folding knife open or closed — ask whether they want the pocket to take it in more than one
+position. If yes, ask for a photo of the tool in each position (separate photos, or side by side on
+one mat with different names, e.g. `--names "Vise grip closed,Vise grip open"`), trace each, then merge
+them into one outline:
+```bash
+python3 scripts/combine_outlines.py traced/Vise_grip_closed_outline.json traced/Vise_grip_open_outline.json \
+        --name "Vise grip" --out traced/          # [--align top|bottom|center] [--shift 2=dx,dy] [--rotate 2=deg]
+```
+The positions line up at the working end by default (`--align top` — right for pliers, whose jaws stay put
+while the handles swing). Open `<name>_positions.png`: the part that doesn't move (head, pivot, jaws)
+must overlap exactly; if it doesn't, nudge an input with `--shift`/`--rotate` (input by 1-based order or
+name, mm and degrees in the outline frame) and rerun. The result is a normal outline — use it in
+`fit_sheet.py` and `tool_bin.py` like any other, and keep the per-position outlines too. Place finger
+scoops where they work for every position.
+
 ### 3c. Trace, then inspect and correct
 ```bash
 python3 scripts/trace_tool.py photo.jpg --out traced/ --names "Lineman pliers,13mm wrench" \
@@ -170,10 +189,10 @@ quick look from them catches things neither of you expected.
 **Offer a paper fit check** (always offer it the first time someone makes a tool bin, or when they're unsure
 about the fit). It costs a sheet of paper instead of an hour of printing:
 ```bash
-python3 scripts/fit_sheet.py traced/Lineman_pliers_outline.json traced/13mm_wrench_outline.json         --defaults gridfinity_defaults.json --out traced/      # [--clearances 0.5,0.75,1.25] [--paper a4]
+python3 scripts/fit_sheet.py traced/Lineman_pliers_outline.json traced/13mm_wrench_outline.json         --defaults gridfinity_defaults.json --out traced/      # [--clearances 0.75,1.5,2] [--paper a4]
 ```
 One PDF page per tool, at true size: the traced silhouette in grey, plus one coloured pocket line per
-clearance (snug 0.5 / their saved clearance / loose 1.25 mm by default), using exactly the pocket shape
+clearance (snug 0.75 / their saved clearance / loose 2 mm by default), using exactly the pocket shape
 `tool_bin.py` will cut. Tell them to print at 100% (check the 100 mm bar), lay the tool on the grey shape,
 and tell you which line leaves a small, even gap all round. Use that as `--clearance` and save it as
 `clearance_mm` if it's a general preference. If a tool overhangs the grey shape somewhere, the trace is off
@@ -217,7 +236,8 @@ beside it, so keep them together; anyone can open it in OpenSCAD and tweak.
 
 ### When the print comes back
 Ask how it fit, and look at their photo of it if they send one.
-- Too tight/loose → adjust `clearance_mm` (save it if it's a general preference).
+- Too tight/loose → adjust `clearance_mm` (save it if it's a general preference). Err loose: an extra
+  0.5 mm of slop is barely noticed, a pocket that's too tight is a reprint.
 - Tool sits tilted → symmetric tool not treated as symmetric; rerun with `--sym NAME=yes`.
 - Hard to grab → move or add scoops.
 Record lessons that apply to all future bins in the defaults `notes`.
@@ -229,6 +249,7 @@ Record lessons that apply to all future bins in the defaults `notes`.
 | `make_bin.py` | bins, baseplates, any library generator, with saved defaults applied |
 | `make_mat.py` | printable tracing mats (`--paper all`); prebuilt copies in `assets/mats/` |
 | `trace_tool.py` | photo → outlines (SVG/DXF/CSV/JSON/PNG) + check images; your corrections via --sym/--flip/--include/--exclude |
+| `combine_outlines.py` | several traced positions of one tool → one outline whose pocket takes any of them |
 | `fit_sheet.py` | outlines → printable 1:1 PDF with pocket lines at several clearances, to test the fit on paper |
 | `tool_bin.py` | outlines → tool bin STL + .scad + render (+ fit test); your scoop spots and depths via --scoop-at/--depth-for |
 | `render_stl.py` | shaded PNG preview of any STL (no GPU needed) |
