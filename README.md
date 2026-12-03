@@ -64,9 +64,21 @@ Not sure about the fit? Before printing, Claude can make a **paper fit check**: 
 snug, normal and loose clearances. Print it, lay the tool on it, and pick the line that fits.
 Pockets default to 1.5 mm of clearance all round: a little loose is fine, too tight ruins the bin.
 
-**Tools with more than one position** (locking pliers open or shut, clamps, scissors): Claude asks whether
-you want the pocket to take the tool either way, has you photograph each position, and merges the traces
-into one pocket that fits them all.
+**Tools with more than one position** (locking pliers open or shut, groove-joint pliers, adjustable
+wrenches, clamps, scissors): Claude asks whether you want the pocket to take the tool either way, has you
+photograph each extreme you use, and merges the traces into one pocket that fits them all, plus the
+settings in between.
+
+**Checking the trace.** Before building anything, Claude shows you every tool's outline drawn over your
+photo, so you can catch a missed tip or jaw:
+
+![Trace overview: outlines over the photo for two groove-joint pliers](docs/images/example_trace_overview.jpg)
+
+Bright chrome and ground-steel jaws are about as light as the paper, so the tracer evens out the paper's
+lighting and picks up the grain of machined metal. Before (top) and after (bottom):
+
+![Silver jaws missed by the old tracer](docs/images/trace_chrome_before.jpg)
+![Silver jaws traced cleanly](docs/images/trace_chrome_after.jpg)
 
 ## How it works
 - Geometry: [gridfinity_extended_openscad](https://github.com/ostat/gridfinity_extended_openscad) by ostat,
@@ -125,7 +137,7 @@ skills/gridfinity-workshop/       the skill itself (this folder is what the rele
   scripts/make_bin.py             bins, baseplates, any library generator (with saved defaults)
   scripts/make_mat.py             tracing mats (PDF)
   scripts/trace_tool.py           photo → outlines + check images
-  scripts/combine_outlines.py     several positions of one tool → one outline
+  scripts/range_outline.py        several positions of one tool → one outline
   scripts/fit_sheet.py            outlines → 1:1 paper fit-check PDF
   scripts/tool_bin.py             outlines → tool bin STL / .scad / render / fit-test slice
   scripts/render_stl.py           PNG preview of any STL

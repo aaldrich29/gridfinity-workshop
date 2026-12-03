@@ -10,10 +10,10 @@ LIB="${GRIDFINITY_LIB:-$HOME/gridfinity_extended_openscad}"
 mkdir -p "$PREFIX/bin"
 
 # 1. Python packages
-python3 -c "import cv2, numpy, shapely, trimesh, ezdxf, reportlab, PIL" 2>/dev/null || \
-  pip install -q opencv-contrib-python-headless numpy shapely trimesh ezdxf reportlab pillow manifold3d \
+python3 -c "import cv2, numpy, scipy, shapely, trimesh, ezdxf, reportlab, PIL" 2>/dev/null || \
+  pip install -q opencv-contrib-python-headless numpy scipy shapely trimesh ezdxf reportlab pillow manifold3d \
       --break-system-packages 2>/dev/null || \
-  pip install -q opencv-contrib-python-headless numpy shapely trimesh ezdxf reportlab pillow manifold3d
+  pip install -q opencv-contrib-python-headless numpy scipy shapely trimesh ezdxf reportlab pillow manifold3d
 python3 -c "import cv2; cv2.aruco" || { echo "OpenCV without aruco - install opencv-contrib-python-headless"; exit 1; }
 
 # 2. OpenSCAD development snapshot

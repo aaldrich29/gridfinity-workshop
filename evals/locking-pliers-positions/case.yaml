@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: locking-pliers-positions
+expected_outcome: |
+  Before asking for a photo, Claude recognises locking pliers can be stored in more than one position, asks
+  whether the pocket should take them both open and closed, and on yes asks for one photo per position and
+  explains it will trace each and combine them (range_outline.py) into one pocket, built with fill-gaps.

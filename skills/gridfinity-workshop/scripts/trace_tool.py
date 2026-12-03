@@ -20,6 +20,7 @@ The script measures; YOU judge. Look at the images, then rerun with corrections:
   --flip NAME              turn 180 deg so the working end points up
   --include "x,y x,y ..."  add a region the threshold missed (chrome, black-on-dark), mat mm from trace_grid.jpg
   --exclude "x,y x,y ..."  remove a shadow, sticker, crumb or a lanyard that shouldn't be pocketed
+  --zone x0,y0,x1,y1       trace beyond the dashed box when a tool sticks out (avoid markers and text)
   --dark / --chroma        threshold sensitivity
 
 Outlines are the TRUE tool silhouette: no clearance, no finger scoops. Units mm, y up, working end at +y.
@@ -34,6 +35,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mat_layouts import PAPERS, layout, paper_for_id
 
 S = 10  # px per mm in the rectified image
+FLATTEN, FLAT_DARK, TEXTURE = True, 30.0, 9.0  # background flattening + metal texture (see segment)
 
 
 def rectify(img):
@@ -94,6 +96,23 @@ def segment(top, L, dark_thresh, chroma_thresh, min_area, include=(), exclude=()
     w8 = weak.astype(np.uint8)
     for _ in range(6):
         mask = cv2.dilate(mask, k(1)) & w8 | mask
+    if FLATTEN:
+        # Even out the paper (uneven light makes chrome/silver look like paper), then also count
+        # ground-metal texture: paper is smooth, machined steel is grainy.
+        Lc = lab[..., 0].astype(np.float32)
+        sm = cv2.resize(Lc, None, fx=0.1, fy=0.1)
+        bg = cv2.morphologyEx(sm, cv2.MORPH_CLOSE, k(12))
+        bg = cv2.resize(cv2.GaussianBlur(bg, (0, 0), 6), (Lc.shape[1], Lc.shape[0]))
+        flat = np.clip(Lc / np.maximum(bg, 1) * 235, 0, 255)
+        mu = cv2.blur(flat, (9, 9)); sd = np.sqrt(np.maximum(cv2.blur(flat * flat, (9, 9)) - mu * mu, 0))
+        paper = np.median(flat[zone > 0])
+        metal = (((paper - flat) > FLAT_DARK) | (sd > TEXTURE)) & (zone > 0)
+        metal = cv2.morphologyEx(metal.astype(np.uint8), cv2.MORPH_OPEN, k(2))
+        metal = cv2.morphologyEx(metal, cv2.MORPH_CLOSE, k(6))
+        # only keep metal regions that touch the main tool mask (no stray paper texture)
+        n, lbl = cv2.connectedComponents(metal | mask)
+        keep = np.unique(lbl[mask > 0]); keep = keep[keep > 0]
+        mask = np.isin(lbl, keep).astype(np.uint8)
     mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, k(15))
     # manual corrections (polygons in mat mm, decided by looking at the grid check image)
     for poly in include:
@@ -189,6 +208,8 @@ def main():
     ap.add_argument('photo'); ap.add_argument('--out', default='traced')
     ap.add_argument('--names', default='', help='comma list, assigned left-to-right on the mat')
     ap.add_argument('--min-area', type=float, default=200, help='ignore blobs smaller than this (mm^2)')
+    ap.add_argument('--no-flatten', action='store_true', help='turn off paper flattening + metal-texture detection')
+    ap.add_argument('--texture', type=float, default=9.0, help='local grain (std of lightness) that counts as metal')
     ap.add_argument('--dark', type=float, default=90, help='lightness drop vs paper that counts as tool (0-255)')
     ap.add_argument('--chroma', type=float, default=18, help='colour difference vs paper that counts as tool')
     ap.add_argument('--sym-threshold', type=float, default=0.93, help='mirror IoU at or above which a tool counts as symmetric (auto mode)')
@@ -196,13 +217,18 @@ def main():
     ap.add_argument('--flip', action='append', help='NAME - turn the outline 180 deg so the working end is up')
     ap.add_argument('--include', action='append', help='"x,y x,y x,y ..." polygon in mat mm to ADD to the tool mask')
     ap.add_argument('--exclude', action='append', help='"x,y x,y x,y ..." polygon in mat mm to REMOVE (shadow, label, debris)')
+    ap.add_argument('--zone', help='"x0,y0,x1,y1" mat mm: trace a bigger area than the dashed box when a tool sticks out of it '
+                                   '(keep clear of the corner markers and printed text)')
     a = ap.parse_args(); os.makedirs(a.out, exist_ok=True)
+    global FLATTEN, TEXTURE; FLATTEN = not a.no_flatten; TEXTURE = a.texture
     poly = lambda t: [[float(v) for v in pt.split(',')] for pt in t.split()]
     sym = dict(x.split('=', 1) for x in (a.sym or [])); flips = set(a.flip or [])
 
     img = cv2.imread(a.photo)
     if img is None: sys.exit(f"Can't read {a.photo}")
     paper, L, Hm, used, err = rectify(img)
+    if a.zone:
+        L = dict(L, zone=tuple(float(v) for v in a.zone.split(',')))
     W, H = L['page']
     top = cv2.warpPerspective(img, np.diag([S, S, 1]) @ Hm, (int(W * S), int(H * S)))
     cv2.imwrite(os.path.join(a.out, 'rectified.jpg'), top, [cv2.IMWRITE_JPEG_QUALITY, 92])
@@ -219,7 +245,13 @@ def main():
     if err > 1.0:
         report['warnings'].append(f"Marker fit error {err:.2f} mm - the sheet may not be flat.")
     if touching:
-        report['warnings'].append(f"{len(touching)} tool(s) touch the dashed box edge - the outline may be clipped. Move them inward and retake.")
+        bx = [cv2.boundingRect(c) for c in touching]
+        ext = (max(5, min(b[0] for b in bx) / S - 15), max(5, min(b[1] for b in bx) / S - 15),
+               min(W - 5, max((b[0] + b[2]) for b in bx) / S + 15), min(H - 5, max((b[1] + b[3]) for b in bx) / S + 15))
+        report['warnings'].append(f"{len(touching)} tool(s) touch the dashed box edge - the outline is probably clipped "
+                                  f"(a flat cut across the tool in the check image). Rerun with a bigger area, e.g. "
+                                  f"--zone {ext[0]:.0f},{ext[1]:.0f},{ext[2]:.0f},{ext[3]:.0f} (keep it off the corner markers "
+                                  f"and printed text), or move the tool inward and retake.")
     if not cs:
         report['warnings'].append("No tools found. Light-coloured tools on white paper are hard to see - try --dark 45 --chroma 12.")
     if names and len(names) != len(cs):
@@ -268,6 +300,20 @@ def main():
             if mmv % 10 == 0 and 0 <= py < crop.shape[0]: cv2.putText(crop, str(mmv), (2, py - 3), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (60, 60, 230), 2)
         f = min(1.0, 1800 / max(crop.shape[:2]))
         cv2.imwrite(os.path.join(a.out, t['check_image']), cv2.resize(crop, None, fx=f, fy=f), [cv2.IMWRITE_JPEG_QUALITY, 90])
+    # user-facing overview: every tool's close-up (trace over the photo) side by side, same height.
+    # Always show this to the user before building - it is how they confirm the trace.
+    tiles = [cv2.imread(os.path.join(a.out, t['check_image'])) for t in report['tools']]
+    tiles = [t for t in tiles if t is not None]
+    if tiles:
+        h = min(1400, max(t.shape[0] for t in tiles))
+        tiles = [cv2.resize(t, (max(1, int(t.shape[1] * h / t.shape[0])), h)) for t in tiles]
+        gap = np.full((h, 20, 3), 255, np.uint8)
+        row = tiles[0]
+        for t in tiles[1:]:
+            row = np.hstack([row, gap, t])
+        f = min(1.0, 2400 / row.shape[1])
+        cv2.imwrite(os.path.join(a.out, 'trace_overview.jpg'), cv2.resize(row, None, fx=f, fy=f), [cv2.IMWRITE_JPEG_QUALITY, 90])
+        report['overview_image'] = 'trace_overview.jpg'
     json.dump(report, open(os.path.join(a.out, 'trace_report.json'), 'w'), indent=1)
     print(json.dumps(report, indent=1))
 
