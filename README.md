@@ -89,6 +89,10 @@ lighting and picks up the grain of machined metal. Before (top) and after (botto
   symmetry, orientation, correcting the trace from close-up grid images, scoop placement and pocket depth.
 - Mats: `assets/mats/` has Letter, A4, Legal, A3 and Tabloid. Each paper size uses its own marker ids, so
   the photo tells Claude which mat you printed. Print at 100%. Regenerate with `scripts/make_mat.py`.
+- Wide mats: `letter_wide` and `a4_wide` are for long tools on ordinary printer paper. The tool box runs the
+  page's full height between the corner markers (150 x 249 mm on Letter, 144 x 267 mm on A4, against
+  198 x 185 mm on the standard Letter mat), so 150 mm calipers fit without Legal or A3 paper. They carry
+  millimetre rulers down both sides and along the bottom for reading sizes and checking the print scale.
 
 ## Install
 
