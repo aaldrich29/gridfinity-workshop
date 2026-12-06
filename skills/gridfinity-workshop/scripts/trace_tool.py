@@ -63,18 +63,32 @@ def rectify(img):
 
 
 def scale_check(img, Hm, L):
-    """Compare the paper's height (top/bottom edges) in mat-mm with the nominal paper height."""
-    W, H = L['page']; pad = 100
-    big = cv2.warpPerspective(img, np.array([[S, 0, pad], [0, S, pad], [0, 0, 1]]) @ Hm,
-                              (int(W * S) + 2 * pad, int(H * S) + 2 * pad))
+    """Compare the paper's height (top/bottom edges) in mat-mm with the nominal paper height.
+
+    Each column's edge is the outer end of the outermost run of paper-bright pixels at least RUN mm long, so a
+    shiny tool, a cable or a glint lying just beyond the sheet does not count as paper. Columns whose edge falls
+    on the border of the photo itself are skipped (the sheet runs out of the frame there)."""
+    W, H = L['page']; pad = 100; RUN = int(3 * S)
+    M = np.array([[S, 0, pad], [0, S, pad], [0, 0, 1]]) @ Hm
+    size = (int(W * S) + 2 * pad, int(H * S) + 2 * pad)
+    big = cv2.warpPerspective(img, M, size)
+    seen = cv2.warpPerspective(np.full(img.shape[:2], 255, np.uint8), M, size) > 0     # where the photo has pixels
     g = cv2.cvtColor(big, cv2.COLOR_BGR2GRAY).astype(float)
     paper_v = np.median(g[pad + int(L['zone'][1] * S):pad + int(L['zone'][3] * S), pad + int(W * S * 0.45):pad + int(W * S * 0.55)])
     hs = []
-    for fx in (0.3, 0.5, 0.7):
-        col = g[:, pad + int(W * fx * S)]; on = np.where(col > paper_v * 0.8)[0]
-        if len(on) and on[0] > 5 and on[-1] < len(col) - 5:   # both edges visible against a darker surface
-            hs.append((on[-1] - on[0]) / S)
-    if not hs:
+    for fx in (0.15, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.85):
+        x = pad + int(W * fx * S)
+        on = np.concatenate(([0], (g[:, x] > paper_v * 0.8).astype(np.int8), [0]))
+        starts, ends = np.where(np.diff(on) == 1)[0], np.where(np.diff(on) == -1)[0] - 1
+        keep = (ends - starts + 1) >= RUN
+        if not keep.any():
+            continue
+        top, bot = starts[keep][0], ends[keep][-1]
+        inside = top > 5 and bot < len(on) - 7                                  # both edges against a darker surface
+        framed = top > S and bot < size[1] - 1 - S and seen[top - S, x] and seen[bot + S, x]   # ...and inside the photo
+        if inside and framed:
+            hs.append((bot - top) / S)
+    if len(hs) < 3:
         return None
     return float(np.median(hs) / H)
 
