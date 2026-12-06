@@ -62,7 +62,8 @@ user already told you):
 
 Ask these only when the user first wants to trace tools (no need to front-load them):
 
-5. **Paper size for the tracing mat** — Letter / A4 (Legal, A3, Tabloid for long tools).
+5. **Paper size for the tracing mat** — Letter / A4 (for long tools: the `letter_wide` / `a4_wide` mats on
+   the same paper, or Legal, A3, Tabloid).
 6. **Fit** — normal 1.5 mm (default) / snug 0.75 mm / loose 2 mm clearance around each tool. Rule of
    thumb: a little loose is fine, too tight ruins the bin — only go below 1.5 mm when the user
    specifically wants a tight fit, and suggest the paper fit check first.
@@ -116,14 +117,16 @@ OpenSCAD geometry); every decision about *what* the tool is, what the outline sh
 should sit and where fingers go is yours, made by looking. Never hand over a bin you haven't looked at.
 
 ### 3a. Give the user a tracing mat
-Send `assets/mats/tool_tracing_mat_<paper>.pdf` (letter, a4, legal, a3, tabloid; regenerate any with
+Send `assets/mats/tool_tracing_mat_<paper>.pdf` (letter, a4, legal, a3, tabloid, letter_wide, a4_wide; regenerate any with
 `scripts/make_mat.py --paper <name>`). Tell them:
 - Print at **100% / Actual size** (not "Fit to page"); the 100 mm bar should measure 100 mm.
 - Lay tools flat inside the dashed box, not touching each other or the box edge, in the pose they
   should sit in the bin (pliers closed or open, etc.).
 - Photograph straight down, all four corner squares visible, soft even light (no hard shadows). A darker
   table under the sheet lets the script verify the print scale. Step back and zoom 2×.
-- Tools longer than the box need the bigger paper (Legal/A3/Tabloid).
+- Tools longer than the box need the bigger paper (Legal/A3/Tabloid), or, if they are under about 145 mm
+  wide, the wide mat for the paper the user already has (`letter_wide`: 150 x 249 mm box; `a4_wide`:
+  144 x 267 mm). The wide mats also have mm rulers: "10 on any ruler = 100 mm" is their scale check.
 
 ### 3b. Look before you trace
 Open the photo and study it. For each tool, work out:
